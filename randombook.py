@@ -45,6 +45,7 @@ print(description)
 
 with open('book.csv', 'w', newline = '') as f:
     writer = csv.writer(f)
+    writer.writerow(["Title", "Price", "quantity in stock", "description"])
     writer.writerow([title.text, price.text, in_Stock.strip(), description])
 
 
