@@ -1,16 +1,75 @@
-# This is a sample Python script.
+import requests
+import random
+from bs4 import BeautifulSoup
+import csv
 
-# Press ⌃F5 to execute it or replace it with your code.
-# Press Double ⇧ to search everywhere for classes, files, tool windows, actions, and settings.
+url = 'https://books.toscrape.com'
+links = []
+choice = ''
+
+#sends a get request to the url
+response = requests.get(url)
+
+#200 for good response, 400 for issue on my end
+print(response.status_code)
+
+#makes it possible to navigate/parse the html page and look for the tag you want
+soup = BeautifulSoup(response.text, 'html.parser')
+
+#finds all the links to every book under all divs with class name div_container
+all_links = soup.select('div.image_container > a')
+for link in all_links:
+#puts all the links in a array
+    links.append(link.get("href"))
 
 
-def print_hi(name):
-    # Use a breakpoint in the code line below to debug your script.
-    print(f'Hi, {name}')  # Press F9 to toggle the breakpoint.
+#randomly chooses a link from array
+if links:
+    choice = random.choice(links)
+    print(choice)
+
+single_page = requests.get(url +'/' + choice)
+print(single_page.status_code)
+
+my_book = BeautifulSoup(single_page.text, 'html.parser')
+title = my_book.find('h1')
+print(title.text)
+price = title.find_next_sibling("p")
+print(price.text)
+in_Stock= price.find_next_sibling().text
+print(in_Stock)
+
+description = my_book.find(id = 'product_description').find_next_sibling('p').text
+
+print(description)
+
+with open('book.csv', 'w', newline = '') as f:
+    writer = csv.writer(f)
+    writer.writerow([title.text, price.text, in_Stock.strip(), description])
 
 
-# Press the green button in the gutter to run the script.
-if __name__ == '__main__':
-    print_hi('PyCharm')
 
-# See PyCharm help at https://www.jetbrains.com/help/pycharm/
+
+
+
+
+
+
+
+
+
+
+
+
+#
+
+
+
+
+
+
+
+
+
+
+
