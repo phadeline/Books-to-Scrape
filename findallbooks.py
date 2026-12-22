@@ -4,8 +4,11 @@ import requests
 from bs4 import BeautifulSoup
 import csv
 
+
+
 begin_url = 'https://books.toscrape.com/catalogue/'
 links =  []
+
 #sends a get request to the url
 
 
@@ -18,7 +21,7 @@ links =  []
 
 #finds all the links to every book under all divs with class name div_container
 def get_links_to_books(soup):
-
+    Catalogue_Title = soup.find('h1').text
     all_links_to_books = soup.select('div.image_container > a')
     for link in all_links_to_books:
         # puts all the links in an array
@@ -33,49 +36,29 @@ def get_links_to_books(soup):
         my_soup = BeautifulSoup(next_page_response.text, 'html.parser')
         get_links_to_books(my_soup)
     else:
-        my_links(*links)
 
+        fieldnames = ["Title", "Price", "Stock", "Description"]
+        with (open(f"{Catalogue_Title}.csv", 'a', newline='') as file):
 
-
-
-
-# chooses a link from array
-def my_links(*links):
-    fieldnames = ["Title", "Price", "Stock", "Description"]
-    with open('books.csv', 'a', newline='') as file:
-        writer = csv.DictWriter(file, fieldnames=fieldnames)
-        if file.tell() == 0:
+            writer = csv.DictWriter(file, fieldnames=fieldnames)
             writer.writeheader()
 
-        for my_link in links:
 
-            link = my_link.replace('../','')
+            for my_link in links:
 
-            single_page = requests.get(urljoin(begin_url, link))
-            print(single_page.status_code)
-
-            my_book = BeautifulSoup(single_page.text, 'html.parser')
-            title = my_book.find('h1')
-            price_color = my_book.find('p.price_color')
-
-            if price_color is None:
-                price = "unknown"
-            else:
-                price = price_color.text
+                link = my_link.replace('../','')
 
 
-            if price is None or isinstance(price, str):
-                in_Stock = "unknown"
-            else:
-                in_Stock = price.find_next_sibling().text
+                single_page = requests.get(urljoin(begin_url, link))
+                print(single_page.status_code)
 
-            if my_book.find(id = 'product_description') is None:
-                description = "unknown"
-            else:
+                my_book = BeautifulSoup(single_page.text, 'html.parser')
+                title = my_book.find('h1')
+                price = my_book.select_one('p.price_color').text
+                in_Stock = my_book.select_one('p.instock.availability').text
                 description = my_book.find(id = 'product_description').find_next_sibling('p').text
 
-            writer.writerow({"Title":title.text, "Price":price,
-            "Stock":in_Stock.strip(), "Description":description})
+                writer.writerow({"Title":title.text, "Price": price, "Stock": in_Stock.strip(), "Description": description})
 
 
 
@@ -95,7 +78,7 @@ def my_links(*links):
 
 
 
-    #
+        #
 
 
 

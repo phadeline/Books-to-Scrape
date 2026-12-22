@@ -7,6 +7,7 @@ start_url = 'https://books.toscrape.com'
 catalogue_links = []
 choice = ''
 
+
 response = requests.get(start_url)
 
 #200 for good response, 400 for issue on my end
@@ -23,6 +24,7 @@ for ul_li in second_ul:
 
 joined_url = urljoin(start_url, catalogue_links[0])
 print(joined_url)
+
 
 catalogue_response =  requests.get(joined_url)
 one_catalogue_soup = BeautifulSoup(catalogue_response.text, 'html.parser')
