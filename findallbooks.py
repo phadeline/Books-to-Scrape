@@ -1,26 +1,23 @@
+
 from urllib.parse import urljoin
-
 import requests
-
 from bs4 import BeautifulSoup
 import csv
 
-start_url = 'https://books.toscrape.com'
-links = []
-choice = ''
-
+begin_url = 'https://books.toscrape.com/catalogue/'
+links =  []
 #sends a get request to the url
-response = requests.get(start_url)
+
 
 #200 for good response, 400 for issue on my end
-print(response.status_code)
+
 
 #makes it possible to navigate/parse the html page and look for the tag you want
-soup = BeautifulSoup(response.text, 'html.parser')
+
 
 
 #finds all the links to every book under all divs with class name div_container
-def get_links_to_books(soup) -> None:
+def get_links_to_books(soup):
 
     all_links_to_books = soup.select('div.image_container > a')
     for link in all_links_to_books:
@@ -31,7 +28,7 @@ def get_links_to_books(soup) -> None:
     parent = soup.find("li", class_="next")
     if parent is not None:
         nextlink = parent.find('a', recursive=False).get('href')
-        next_url = urljoin(start_url, nextlink)
+        next_url = urljoin(begin_url, nextlink)
         next_page_response = requests.get(next_url)
         my_soup = BeautifulSoup(next_page_response.text, 'html.parser')
         get_links_to_books(my_soup)
@@ -52,16 +49,20 @@ def my_links(*links):
 
         for my_link in links:
 
-            single_page = requests.get(urljoin(start_url, my_link))
+            link = my_link.replace('../','')
+
+            single_page = requests.get(urljoin(begin_url, link))
             print(single_page.status_code)
 
             my_book = BeautifulSoup(single_page.text, 'html.parser')
             title = my_book.find('h1')
+            price_color = my_book.find('p.price_color')
 
-            if my_book.find('p.price_color') is not None:
-                price = my_book.find('p.price_color').text
-            else:
+            if price_color is None:
                 price = "unknown"
+            else:
+                price = price_color.text
+
 
             if price is None or isinstance(price, str):
                 in_Stock = "unknown"
@@ -77,7 +78,7 @@ def my_links(*links):
             "Stock":in_Stock.strip(), "Description":description})
 
 
-get_links_to_books(soup)
+
 
 
 
