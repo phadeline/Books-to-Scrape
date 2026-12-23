@@ -21,14 +21,12 @@ second_ul = soup.find_all("ul")[2].findChildren('li')
 
 for ul_li in second_ul:
     catalogue_links.append(ul_li.find('a').get('href'))
-
-joined_url = urljoin(start_url, catalogue_links[0])
-print(joined_url)
+joined_url = urljoin(start_url, catalogue_links[8])
 
 
 catalogue_response =  requests.get(joined_url)
 one_catalogue_soup = BeautifulSoup(catalogue_response.text, 'html.parser')
 
-findallbooks.get_links_to_books(one_catalogue_soup)
+findallbooks.get_links_to_books(one_catalogue_soup, joined_url)
 
 

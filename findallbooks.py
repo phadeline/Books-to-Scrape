@@ -20,7 +20,12 @@ links =  []
 
 
 #finds all the links to every book under all divs with class name div_container
-def get_links_to_books(soup):
+def get_links_to_books(soup, joined_url):
+    target = "/"
+    n = 8
+    url_remove_end = joined_url.split(target, n)
+    remaining_url = target.join(url_remove_end[:n])
+    print(remaining_url)
     Catalogue_Title = soup.find('h1').text
     all_links_to_books = soup.select('div.image_container > a')
     for link in all_links_to_books:
@@ -30,11 +35,15 @@ def get_links_to_books(soup):
 # if there's another page then go to that other page and find all books
     parent = soup.find("li", class_="next")
     if parent is not None:
+
         nextlink = parent.find('a', recursive=False).get('href')
-        next_url = urljoin(begin_url, nextlink)
-        next_page_response = requests.get(next_url)
+
+        final_url = urljoin(remaining_url, nextlink)
+
+
+        next_page_response = requests.get(final_url)
         my_soup = BeautifulSoup(next_page_response.text, 'html.parser')
-        get_links_to_books(my_soup)
+        get_links_to_books(my_soup, final_url)
     else:
 
         fieldnames = ["Title", "Price", "Stock", "Description"]
@@ -50,13 +59,13 @@ def get_links_to_books(soup):
 
 
                 single_page = requests.get(urljoin(begin_url, link))
-                print(single_page.status_code)
+               # print(single_page.status_code)
 
                 my_book = BeautifulSoup(single_page.text, 'html.parser')
                 title = my_book.find('h1')
                 price = my_book.select_one('p.price_color').text
                 in_Stock = my_book.select_one('p.instock.availability').text
-                description = my_book.find(id = 'product_description').find_next_sibling('p').text
+                description = my_book.select_one("#product_description + p")
 
                 writer.writerow({"Title":title.text, "Price": price, "Stock": in_Stock.strip(), "Description": description})
 
