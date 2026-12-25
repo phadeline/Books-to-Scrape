@@ -44,7 +44,8 @@ def get_links_to_books(soup, joined_url):
 #if there is no next page then continue with creating the file
     else:
 #creates csv file with the catalogue section as the title
-        fieldnames = ["Title", "Price", "Stock", "Description"]
+        fieldnames = ["Title", "before tax", "after tax", "Stock", "Description", "UPC",
+                      "Product_URL", "image_url"]
         with (open(f"{Catalogue_Title}.csv", 'a', newline='') as file):
 
             writer = csv.DictWriter(file, fieldnames=fieldnames)
@@ -55,17 +56,25 @@ def get_links_to_books(soup, joined_url):
 #absolute path to the books were not given so had to remove ../ found in each href
                 link = my_link.replace('../','')
 
-
-                single_page = requests.get(urljoin(begin_url, link))
+                book_url = urljoin(begin_url, link)
+                single_page = requests.get(book_url)
                # print(single_page.status_code)
 
                 my_book = BeautifulSoup(single_page.text, 'html.parser')
                 title = my_book.find('h1')
-                price = my_book.select_one('p.price_color').text
                 in_Stock = my_book.select_one('p.instock.availability').text
                 description = my_book.select_one("#product_description + p")
+                image_url= my_book.find('img').get('src')
 
-                writer.writerow({"Title":title.text, "Price": price, "Stock": in_Stock.strip(), "Description": description})
+                UPC = my_book.find_all('td')[0].text
+                before_tax = my_book.find_all('td')[2].text
+                after_tax = my_book.find_all('td')[3].text
+
+
+                writer.writerow({"Title":title.text, "before tax": before_tax, "after tax": after_tax,
+                                 "Stock": in_Stock.strip(),
+                                 "Description": description, "UPC": UPC, "Product_URL": book_url,
+                                 "image_url": image_url})
 
 
 
