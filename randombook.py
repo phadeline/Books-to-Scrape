@@ -34,19 +34,18 @@ print(single_page.status_code)
 my_book = BeautifulSoup(single_page.text, 'html.parser')
 title = my_book.find('h1')
 print(title.text)
-price = title.find_next_sibling("p")
-print(price.text)
-in_Stock= price.find_next_sibling().text
-print(in_Stock)
+price = my_book.select_one('p.price_color').text
+in_Stock = my_book.select_one('p.instock.availability').text
+description = my_book.select_one("#product_description + p")
 
-description = my_book.find(id = 'product_description').find_next_sibling('p').text
 
-print(description)
+
 
 with open('book.csv', 'w', newline = '') as f:
     writer = csv.writer(f)
     writer.writerow(["Title", "Price", "quantity in stock", "description"])
-    writer.writerow(title.text, price.text, in_Stock.strip(), description)
+    writer.writerow({"Tile": title.text, "Price": price.text, "quantity in stock": in_Stock.strip(),
+                     "description": description})
 
 
 
