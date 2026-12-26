@@ -5,7 +5,7 @@ import csv
 
 url = 'https://books.toscrape.com'
 links = []
-choice = ''
+#choice = ''
 
 #sends a get request to the url
 response = requests.get(url)
@@ -24,11 +24,13 @@ for link in all_links:
 
 
 #randomly chooses a link from array
-if links:
-    choice = random.choice(links)
-    print(choice)
+choice = int(input("Pick a number between 0 to 20: "))
 
-choice_url = (url +'/' + choice)
+
+my_choice = links[choice]
+
+
+choice_url = (url +'/' + my_choice)
 single_page = requests.get(choice_url)
 print(single_page.status_code)
 

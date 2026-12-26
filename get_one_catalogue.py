@@ -23,8 +23,10 @@ second_ul = soup.find_all("ul")[2].findChildren('li')
 for ul_li in second_ul:
     catalogue_links.append(ul_li.find('a').get('href'))
 
+#asks the user to pick a catalogue
+my_catalogue = int(input("Pick a number between 0-50: "))
 #creates a valid url by joining base url with catalogue end points
-joined_url = urljoin(start_url, catalogue_links[8])
+joined_url = urljoin(start_url, catalogue_links[my_catalogue])
 
 #gets the url and parses with beautiful soup
 catalogue_response =  requests.get(joined_url)

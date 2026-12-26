@@ -16,4 +16,10 @@ Books to scrape allows the user to obtain details (prices, description, product 
 -  after installation step, open a terminal in your virtual environment for the project file get_all_catalogues.py
 -  Run: python3 get_all_catalogues.py --> You will then see csv files being created and titled after each catalogue. This may take a while. 
 
+## How to get a random book
+-  Run: python3 randomnbook.py --> You will then see csv files being created and titled after the book name.
+
+
+
+
 
