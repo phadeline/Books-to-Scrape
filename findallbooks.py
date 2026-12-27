@@ -10,6 +10,7 @@ from pathlib import Path
 begin_url = 'https://books.toscrape.com/catalogue/'
 links =  []
 
+#create a folder callled my images
 folder = Path("my_images")
 folder.mkdir(parents=True, exist_ok=True)
 
@@ -81,10 +82,11 @@ def get_links_to_books(soup, joined_url):
                                  "Description": description, "UPC": UPC, "Product_URL": book_url,
                                  "image_url": final_image_url})
 
-
-                file_path = folder / f"{title.text}.jpg"
-                r = requests.get(final_image_url)
-                file_path.write_bytes(r.content)
+# create a file titled same as the book and add to folder my_images
+                image_path = folder / f"{title.text}.jpg"
+                r_image = requests.get(final_image_url)
+# Images are binary data rather than plain text, so you must write the raw bytes (write_bytes) rather than response.text.
+                image_path.write_bytes(r_image.content)
 
 
 
