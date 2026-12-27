@@ -11,9 +11,12 @@ begin_url = 'https://books.toscrape.com/catalogue/'
 links =  []
 
 
-#create a folder callled my images
+#create a folder called my images
 folder = Path("my_images")
 folder.mkdir(parents=True, exist_ok=True)
+
+folder_catalogues = Path("my_catalogues")
+folder_catalogues.mkdir(parents=True, exist_ok=True)
 
 #finds all the links to every book under all divs with class name div_container
 def get_links_to_books(soup, joined_url):
@@ -49,9 +52,11 @@ def get_links_to_books(soup, joined_url):
 #if there is no next page then continue with creating the file
     else:
 #creates csv file with the catalogue section as the title
+
+
         fieldnames = ["Title", "before tax", "after tax", "Stock", "Description", "UPC",
                       "Product_URL", "image_url"]
-        with (open(f"{Catalogue_Title}.csv", 'a', newline='') as file):
+        with open( f"{folder_catalogues}/{Catalogue_Title}.csv", 'w', newline='' )as file:
 
             writer = csv.DictWriter(file, fieldnames=fieldnames)
             writer.writeheader()
@@ -66,7 +71,7 @@ def get_links_to_books(soup, joined_url):
                # print(single_page.status_code)
 
                 my_book = BeautifulSoup(single_page.text, 'html.parser')
-                title = my_book.find('h1')
+                title = my_book.find('h1').text
                 in_Stock = my_book.select_one('p.instock.availability').text
                 description = my_book.select_one("#product_description + p")
                 image_url= my_book.find('img').get('src')
@@ -78,13 +83,14 @@ def get_links_to_books(soup, joined_url):
                 after_tax = my_book.find_all('td')[3].text
 
 
-                writer.writerow({"Title":title.text, "before tax": before_tax, "after tax": after_tax,
+                writer.writerow({"Title":title, "before tax": before_tax, "after tax": after_tax,
                                  "Stock": in_Stock.strip(),
-                                 "Description": description, "UPC": UPC, "Product_URL": book_url,
+                                 "Description": description.text, "UPC": UPC, "Product_URL": book_url,
                                  "image_url": final_image_url})
 
 # create a file titled same as the book and add to folder my_images
-                image_path = folder / f"{title.text}.jpg"
+                title_replace = title.replace('/', '')
+                image_path = folder / f"{title_replace}.jpg"
                 r_image = requests.get(final_image_url)
 # Images are binary data rather than plain text, so you must write the raw bytes (write_bytes) rather than response.text.
                 image_path.write_bytes(r_image.content)
