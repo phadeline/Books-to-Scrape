@@ -10,6 +10,7 @@ from pathlib import Path
 begin_url = 'https://books.toscrape.com/catalogue/'
 links =  []
 
+
 #create a folder callled my images
 folder = Path("my_images")
 folder.mkdir(parents=True, exist_ok=True)
