@@ -17,8 +17,10 @@ Books to scrape allows the user to obtain details (prices, description, product 
 -  Run: python3 get_all_catalogues.py --> You will then see csv files being created and titled after each catalogue. This may take a while. 
 
 ## How to get a random book
--  Run: python3 randomnbook.py --> You will then see csv files being created and titled after the book name.
+-  Run: python3 randomnbook.py --> You will then be asked to pick a number between 0 to 20. This number will decide which book is chosen for you. A CSV file titled the same as the chosen book will be created.
 
+## How to get a catalogue
+- Run: python3 get_one_catalogue.py --> You will be asked to enter a number between 0 to 50. The number will decide which catalogue gets chosen. A CSV file titled same as the the chosen catalogue will be created.
 
 
 
