@@ -1,14 +1,17 @@
-
+from typing import final
 from urllib.parse import urljoin
 import requests
 from bs4 import BeautifulSoup
 import csv
+from pathlib import Path
 
 
 
 begin_url = 'https://books.toscrape.com/catalogue/'
 links =  []
 
+folder = Path("my_images")
+folder.mkdir(parents=True, exist_ok=True)
 
 #finds all the links to every book under all divs with class name div_container
 def get_links_to_books(soup, joined_url):
@@ -65,6 +68,8 @@ def get_links_to_books(soup, joined_url):
                 in_Stock = my_book.select_one('p.instock.availability').text
                 description = my_book.select_one("#product_description + p")
                 image_url= my_book.find('img').get('src')
+                final_image_url = image_url.replace('../../', 'https://books.toscrape.com/')
+
 
                 UPC = my_book.find_all('td')[0].text
                 before_tax = my_book.find_all('td')[2].text
@@ -74,7 +79,22 @@ def get_links_to_books(soup, joined_url):
                 writer.writerow({"Title":title.text, "before tax": before_tax, "after tax": after_tax,
                                  "Stock": in_Stock.strip(),
                                  "Description": description, "UPC": UPC, "Product_URL": book_url,
-                                 "image_url": image_url})
+                                 "image_url": final_image_url})
+
+
+                file_path = folder / f"{title.text}.jpg"
+                r = requests.get(final_image_url)
+                file_path.write_bytes(r.content)
+
+
+
+
+
+
+
+
+
+
 
 
 

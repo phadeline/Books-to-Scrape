@@ -46,6 +46,7 @@ after_tax = my_book.find_all('td')[3].text
 image_url= my_book.find('img').get('src')
 
 
+
 fieldnames = ["Title", "before tax", "after tax", "Stock", "Description", "UPC", "URL", "image_url"]
 with (open(f"{title}.csv", 'a', newline='') as file):
 
