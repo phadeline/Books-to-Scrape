@@ -94,33 +94,3 @@ def get_links_to_books(soup, joined_url):
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-        #
-
-
-
-
-
-
